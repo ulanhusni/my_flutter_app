@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+
+class DashboardContent extends StatelessWidget {
+  const DashboardContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 1. JUDUL DAN SAMBUTAN
+          const Text(
+            "Dashboard Overview",
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            "Selamat Datang di Sistem Informasi Nagari Digital",
+            style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+          ),
+          const SizedBox(height: 20),
+
+          // 2. KARTU STATISTIK (INFO CARDS)
+          // Menggunakan LayoutBuilder agar responsif
+          LayoutBuilder(
+            builder: (context, constraints) {
+              // Jika layar lebar (web desktop) pakai 4 kolom, jika sempit 2 kolom
+              int crossAxisCount = constraints.maxWidth > 800 ? 4 : 2;
+              double aspectRatio = constraints.maxWidth > 800 ? 1.5 : 1.3;
+
+              return GridView.count(
+                crossAxisCount: crossAxisCount,
+                crossAxisSpacing: 15,
+                mainAxisSpacing: 15,
+                shrinkWrap: true,
+                childAspectRatio: aspectRatio,
+                physics: const NeverScrollableScrollPhysics(),
+                children: [
+                  _buildInfoCard(
+                    title: "Total Warga",
+                    value: "1,250",
+                    icon: Icons.people,
+                    color: Colors.blue,
+                  ),
+                  _buildInfoCard(
+                    title: "Surat Masuk",
+                    value: "15",
+                    icon: Icons.email,
+                    color: Colors.orange,
+                  ),
+                  _buildInfoCard(
+                    title: "Surat Selesai",
+                    value: "840",
+                    icon: Icons.check_circle,
+                    color: Colors.green,
+                  ),
+                  _buildInfoCard(
+                    title: "Penerima Bansos",
+                    value: "120",
+                    icon: Icons.card_giftcard,
+                    color: Colors.purple,
+                  ),
+                ],
+              );
+            },
+          ),
+
+          const SizedBox(height: 30),
+
+          // 3. BAGIAN BAWAH (GRAFIK DUMMY & AKTIVITAS)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Kolom Kiri: Pengumuman / Pintasan
+              Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text("Akses Cepat", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(15),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.grey.shade200),
+                        boxShadow: [
+                           BoxShadow(color: Colors.grey.shade100, blurRadius: 4, offset: const Offset(0, 2))
+                        ]
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          _buildShortcutBtn(Icons.note_add, "Buat Surat", Colors.blue),
+                          _buildShortcutBtn(Icons.person_add, "Tambah Warga", Colors.green),
+                          _buildShortcutBtn(Icons.print, "Laporan", Colors.teal),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 20),
+              
+              // Kolom Kanan: Log Aktivitas Terakhir
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                     const Text("Aktivitas Terbaru", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                     const SizedBox(height: 10),
+                     Container(
+                       decoration: BoxDecoration(
+                         color: Colors.white,
+                         borderRadius: BorderRadius.circular(10),
+                         border: Border.all(color: Colors.grey.shade200),
+                       ),
+                       child: Column(
+                         children: [
+                           _buildActivityItem("Budi Santoso", "Mengajukan SKTM", "10 menit lalu"),
+                           const Divider(height: 1),
+                           _buildActivityItem("Siti Aminah", "Data Warga Diperbarui", "1 jam lalu"),
+                           const Divider(height: 1),
+                           _buildActivityItem("Admin", "Menyetujui Surat Keterangan Usaha", "2 jam lalu"),
+                           const Divider(height: 1),
+                           _buildActivityItem("System", "Backup Data Otomatis", "5 jam lalu"),
+                         ],
+                       ),
+                     )
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // --- WIDGET HELPER (Untuk membuat tampilan lebih rapi) ---
+
+  Widget _buildInfoCard({required String title, required String value, required IconData icon, required Color color}) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.left(color: color, width: 5), // Garis warna di kiri
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Icon(icon, color: color, size: 30),
+              Container(
+                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                 decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(10)),
+                 child: Text("+2.5%", style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.bold)),
+              )
+            ],
+          ),
+          const Spacer(),
+          Text(value, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+          Text(title, style: TextStyle(color: Colors.grey[600], fontSize: 14)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildShortcutBtn(IconData icon, String label, Color color) {
+    return Column(
+      children: [
+        CircleAvatar(
+          radius: 25,
+          backgroundColor: color.withOpacity(0.1),
+          child: Icon(icon, color: color),
+        ),
+        const SizedBox(height: 8),
+        Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+      ],
+    );
+  }
+
+  Widget _buildActivityItem(String user, String action, String time) {
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundColor: Colors.blueGrey.shade50,
+        child: Text(user[0], style: const TextStyle(color: Colors.blueGrey, fontWeight: FontWeight.bold)),
+      ),
+      title: Text(action, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+      subtitle: Text("Oleh $user", style: const TextStyle(fontSize: 12)),
+      trailing: Text(time, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+    );
+  }
+}
